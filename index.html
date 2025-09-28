@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat WebSocket</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        #messages { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; margin-bottom: 10px; }
+        #form { display: flex; }
+        #input { flex: 1; padding: 8px; }
+        #send { padding: 8px; }
+    </style>
+</head>
+<body>
+    <h2>Chat en tiempo real</h2>
+    <div id="messages"></div>
+    <form id="form">
+        <input id="input" autocomplete="off" placeholder="Escribe tu mensaje..." />
+        <button id="send" type="submit">Enviar</button>
+    </form>
+</body>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+    const socket = io('http://localhost:3000', {
+        transports: ['websocket', 'polling']
+    });
+
+    const messages = document.getElementById('messages');
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+
+    // Mostrar mensajes recibidos
+    socket.on('msg', (text) => {
+        const item = document.createElement('div');
+        item.textContent = text;
+        messages.appendChild(item);
+        messages.scrollTop = messages.scrollHeight;
+    });
+
+    // Enviar mensajes
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (input.value) {
+            socket.emit('msg', input.value);
+            input.value = '';
+        }
+    });
+</script>
+</html>
